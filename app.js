@@ -30,6 +30,7 @@ const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">$
 const navs = [['sheet','სავარჯიშო კონსპექტი','sheet'],['model','სათამაშო მოდელი','model'],['planner','სესიის დამგეგმავი','planner'],['board','ტაქტიკური დაფა','pitch'],['method','მეთოდოლოგია','book'],['review','სესიის შეფასება','check'],['library','ჩემი სესიები','folder']];
 const KEY = 'metodi.workspace.v1';
 const EQUIPMENT_PRESETS = ['კარები','ნიშნულები','გადასაცმელები','ბურთები','მანეკენები','დგარები','ბარიერები'];
+const DEFAULT_BLOCK_DESC = 'ახსნა:\nწესები:\n• \nსივრცე:\nდრო:';
 const blankModel = () => ({phase:'attack',principle:null,subs:[],micros:[],links:{}});
 const exampleModel = () => ({phase:'attack',principle:'p1',subs:['attack-s1','attack-s3'],micros:['attack-m2','attack-m3','attack-m7'],links:{'attack-m2':'attack-s1','attack-m3':'attack-s1','attack-m7':'attack-s3'}});
 function blankSheet(example=false) {
@@ -53,11 +54,11 @@ function blankSheet(example=false) {
   when:example?'შეტევის დაწყება მეკარიდან':'',
   how:example?'მიღება-გასწორება, კორპუსის პოზიცია, გახსნა':'',
   blocks:example?[
-   {id:uid(),title:"რონდო 4v2 → 4v2 2x3'",desc:'I სერია - თავისუფალი შეხება\nII სერია - 2 შეხება\n10 გადაცემა = 1 ქულა',image:'',boardExerciseId:''},
-   {id:uid(),title:"პოზიციური თამაში 4v4+3 2x8'",desc:'მოთამაშეები განლაგებული არიან 2 გუნდად:\nI სერია - თავისუფალი შეხება\nII სერია - 2 შეხება\nზედიზედ 5 ერთი შეხება = 1 ქულა',image:'',boardExerciseId:''},
-   {id:uid(),title:"სათამაშო ფორმა 1 · მეკ.+7v6 2x10'",desc:'შეტევის დაწყება მეკარიდან.\nI სერია - მაღალი პრესინგი\nII სერია - გარდამავალი ფაზა',image:'',boardExerciseId:''},
-   {id:uid(),title:"სათამაშო ფორმა 2 · 10v10 2x8'",desc:'ორმხრივი თამაში თამაშის წესებით.\nყურადღება: გახსნის ხაზები და რიტმის ცვლა.',image:'',boardExerciseId:''}
-  ]:Array.from({length:4},()=>({id:uid(),title:'',desc:'',image:'',boardExerciseId:''}))
+   {id:uid(),title:"რონდო 4v2 → 4v2 2x3'",desc:'ახსნა: ბურთის ფლობა და გადაცემის ხაზების შექმნა\nწესები:\n• I სერია - თავისუფალი შეხება\n• II სერია - 2 შეხება\n• 10 პასი = 1 ქულა\nსივრცე: 14 × 14 მ\nდრო: 2 × 3 წთ',image:'',boardExerciseId:''},
+   {id:uid(),title:"პოზიციური თამაში 4v4+3 2x8'",desc:'ახსნა: მოთამაშეები 2 გუნდად + 3 ნეიტრალური\nწესები:\n• I სერია - თავისუფალი შეხება\n• II სერია - 2 შეხება\n• ზედიზედ 5 ერთი შეხება = 1 ქულა\nსივრცე: 30 × 25 მ\nდრო: 2 × 8 წთ',image:'',boardExerciseId:''},
+   {id:uid(),title:"სათამაშო ფორმა 1 · მეკ.+7v6 2x10'",desc:'ახსნა: შეტევის დაწყება მეკარიდან მაღალი პრესინგის წინააღმდეგ\nწესები:\n• თამაშგარე მოქმედებს\n• სწრაფი გადართვა დაკარგვის შემდეგ\nსივრცე: 50 × 40 მ\nდრო: 2 × 10 წთ',image:'',boardExerciseId:''},
+   {id:uid(),title:"სათამაშო ფორმა 2 · 10v10 2x8'",desc:'ახსნა: ორმხრივი თამაში თამაშის წესებით\nწესები:\n• ყურადღება გახსნის ხაზებზე\n• რიტმის ცვლა შეტევისას\nსივრცე: სრული მოედანი\nდრო: 2 × 8 წთ',image:'',boardExerciseId:''}
+  ]:Array.from({length:4},()=>({id:uid(),title:'',desc:DEFAULT_BLOCK_DESC,image:'',boardExerciseId:''}))
  };
 }
 function presetBoard(kind='build') {
@@ -161,14 +162,74 @@ function render(){
  if(storageError)$('#save-status').textContent='ავტომატური შენახვა შეჩერებულია';
 }
 function formatSheetDate(iso){if(!iso)return '';const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);return m?`${m[3]}.${m[2]}.${m[1]}`:iso;}
+function parseBlockDesc(text){
+ const out={explain:[],rules:[],space:[],time:[]};
+ let sec='explain';
+ for(const raw of String(text||'').split('\n')){
+  const line=raw.trim();
+  const kv=/^(ახსნა|წესები|სივრცე|დრო):(.*)$/.exec(line);
+  if(kv){
+   const k=kv[1],v=kv[2].trim();
+   sec=k==='ახსნა'?'explain':k==='წესები'?'rules':k==='სივრცე'?'space':'time';
+   if(v){
+    if(sec==='rules')out.rules.push(...v.split(/\s*;\s*/).map(x=>x.replace(/^[-•*]\s*/,'').trim()).filter(Boolean));
+    else out[sec].push(v);
+   }
+   continue;
+  }
+  if(!line)continue;
+  if(sec==='rules'){
+   const clean=line.replace(/^[-•*]\s*/,'').trim();
+   if(clean)out.rules.push(clean);
+  }else out[sec].push(line);
+ }
+ return {
+  explain:out.explain.join('\n'),
+  rules:out.rules.length?out.rules.map(r=>`• ${r}`).join('\n'):'• ',
+  space:out.space.join(' '),
+  time:out.time.join(' ')
+ };
+}
+function composeBlockDesc(p){
+ const ruleLines=String(p.rules||'').split('\n').map(l=>l.trim()).filter(l=>l&&!/^[-•*]\s*$/.test(l)).map(l=>`• ${l.replace(/^[-•*]\s*/,'').trim()}`);
+ return `ახსნა:${p.explain.trim()?` ${p.explain.trim()}`:''}\nწესები:\n${ruleLines.length?ruleLines.join('\n'):'• '}\nსივრცე:${p.space.trim()?` ${p.space.trim()}`:''}\nდრო:${p.time.trim()?` ${p.time.trim()}`:''}`;
+}
 function renderBlockDesc(text){
  const lines=String(text||'').split('\n').map(l=>l.trim()).filter(Boolean);
  if(!lines.length)return '';
- return lines.map(line=>{
+ let out='',inList=false,inRules=false;
+ const closeList=()=>{if(inList){out+='</ul>';inList=false;}};
+ for(const line of lines){
+  const kv=/^(ახსნა|წესები|სივრცე|დრო):(.*)$/.exec(line);
+  if(kv){
+   closeList();
+   const key=kv[1],val=kv[2].trim();
+   if(key==='წესები'){
+    inRules=true;
+    out+='<div class="sheet-desc-line"><strong class="sheet-desc-key">წესები:</strong></div>';
+    if(val){
+     const items=val.split(/\s*;\s*/).map(v=>v.replace(/^[-•*]\s*/,'').trim()).filter(Boolean);
+     if(items.length){out+='<ul class="sheet-rules-list">'+items.map(v=>`<li>${esc(v)}</li>`).join('');inList=true;}
+    }
+   }else{
+    inRules=false;
+    out+=`<div class="sheet-desc-line"><strong class="sheet-desc-key">${esc(key)}:</strong>${val?` <span class="sheet-desc-val">${esc(val)}</span>`:''}</div>`;
+   }
+   continue;
+  }
   const isBullet=/^[-•*]\s*/.test(line);
-  const clean=line.replace(/^[-•*]\s*/,'');
-  return isBullet?`<div class="sheet-desc-bullet"><span>•</span><span>${esc(clean)}</span></div>`:`<div class="sheet-desc-line">${esc(clean)}</div>`;
- }).join('');
+  const clean=line.replace(/^[-•*]\s*/,'').trim();
+  if(!clean)continue;
+  if(inRules||isBullet){
+   if(!inList){out+='<ul class="sheet-rules-list">';inList=true;}
+   out+=`<li>${esc(clean)}</li>`;
+  }else{
+   closeList();
+   out+=`<div class="sheet-desc-line"><span class="sheet-desc-val">${esc(clean)}</span></div>`;
+  }
+ }
+ closeList();
+ return out;
 }
 function renderSheetPaper(sh,dateIso=store.session.date,forPrint=false){
  const p=D.phases.find(v=>v.id===sh.phase)||D.phases[0];
@@ -376,13 +437,21 @@ function renderSheet(){
    <div class="sheet-blocks-grid">
     ${sh.blocks.map((b,i)=>{
      const linkedEx=b.boardExerciseId?store.session.exercises.find(e=>e.id===b.boardExerciseId):null;
+     const parts=parseBlockDesc(b.desc);
      return `<article class="sheet-block-editor">
       <div class="sheet-block-head">
        <span class="step-badge">${i+1}</span>
        <input data-block-field="title" data-id="${esc(b.id)}" maxlength="160" placeholder="სათაური და დრო (მაგ: რონდო 5v3 · 2x3')" aria-label="ბლოკი ${i+1} — სათაური" value="${esc(b.title)}">
        <button class="icon-button danger" data-action="sheet-delete-block" data-id="${esc(b.id)}" ${sh.blocks.length<=1?'disabled':''} aria-label="ბლოკი ${i+1} — წაშლა">${icon('trash')}</button>
       </div>
-      <textarea data-block-field="desc" data-id="${esc(b.id)}" maxlength="2000" placeholder="აღწერა, სერიები, შეხებების შეზღუდვა და ქულები..." aria-label="ბლოკი ${i+1} — აღწერა">${esc(b.desc)}</textarea>
+      <div class="block-desc-box" data-block-box="${esc(b.id)}">
+       <label class="block-kv-row"><span class="block-kv-key">ახსნა:</span><input class="block-kv-input" data-block-part="explain" data-id="${esc(b.id)}" maxlength="600" placeholder="მოკლე აღწერა..." value="${esc(parts.explain)}"></label>
+       <label class="block-kv-col"><span class="block-kv-key">წესები:</span><textarea class="block-kv-rules" data-block-part="rules" data-id="${esc(b.id)}" maxlength="1000" placeholder="• წესი 1" aria-label="ბლოკი ${i+1} — წესები">${esc(parts.rules)}</textarea></label>
+       <div class="block-kv-inline">
+        <label class="block-kv-row"><span class="block-kv-key">სივრცე:</span><input class="block-kv-input" data-block-part="space" data-id="${esc(b.id)}" maxlength="120" placeholder="მაგ: 30 × 25 მ" value="${esc(parts.space)}"></label>
+        <label class="block-kv-row"><span class="block-kv-key">დრო:</span><input class="block-kv-input" data-block-part="time" data-id="${esc(b.id)}" maxlength="120" placeholder="მაგ: 2 × 8 წთ" value="${esc(parts.time)}"></label>
+       </div>
+      </div>
       <div class="sheet-media-box">
        ${b.image?`<div class="sheet-media-preview"><img src="${b.image}" alt="ატვირთული სქემა"></div>`:linkedEx?`<div class="sheet-media-preview">${pitchSVG(linkedEx.board,false)}</div>`:`<div class="sheet-media-placeholder">${icon('image')}<span>ატვირთე სქემის ფოტო ან აირჩიე დაფა</span></div>`}
        <div class="sheet-media-controls">
@@ -586,7 +655,7 @@ const actions={
  'sheet-highlight-micro':b=>{const sh=currentSheet();sh.highlightMicro=sh.highlightMicro===b.dataset.id?'':b.dataset.id;save();render();},
  'sheet-tactics-from-blocks':()=>{const sh=currentSheet(),titles=sh.blocks.map(bl=>bl.title.trim()).filter(Boolean);if(!titles.length){toast('ჯერ შეავსე ქვედა ბლოკების სათაურები.');return;}sh.tactics=titles.join(' | ');save();render();toast('ტაქტიკა შევსებულია ბლოკების სათაურებიდან.');},
  'sheet-fill-5w':()=>{const sh=currentSheet(),p=D.phases.find(v=>v.id===sh.phase);if(!p)return;const pr=p.principles.find(v=>v.id===sh.principle);sh.what=pr?.title||sh.what;const micros=sh.micros.map(id=>p.micros.find(v=>v.id===id)?.title).filter(Boolean);if(micros.length)sh.how=micros.join(', ');if(!sh.who)sh.who=p.id==='defend'||p.id==='loss'?'უბურთო გუნდი':'ბურთიანი გუნდი';save();render();toast('კითხვები შევსებულია არჩეული პრინციპებიდან.');},
- 'sheet-add-block':()=>{const sh=currentSheet();if(sh.blocks.length>=6)return;sh.blocks.push({id:uid(),title:'',desc:'',image:'',boardExerciseId:''});save();render();},
+ 'sheet-add-block':()=>{const sh=currentSheet();if(sh.blocks.length>=6)return;sh.blocks.push({id:uid(),title:'',desc:DEFAULT_BLOCK_DESC,image:'',boardExerciseId:''});save();render();},
  'sheet-delete-block':b=>{const sh=currentSheet();if(sh.blocks.length<=1)return;sh.blocks=sh.blocks.filter(bl=>bl.id!==b.dataset.id);save();render();},
  'sheet-upload-block':b=>{state.uploadTarget={kind:'block',id:b.dataset.id};$('#sheet-image-file').click();},
  'sheet-clear-image':b=>{const bl=currentSheet().blocks.find(x=>x.id===b.dataset.id);if(bl){bl.image='';save();render();}}
@@ -609,7 +678,15 @@ document.addEventListener('change',event=>{
  if(el.dataset.sheetAdd==='micro'&&el.value){const sh=currentSheet();if(sh.micros.length<10&&!sh.micros.includes(el.value)){sh.micros.push(el.value);save();render();}}
  if(el.dataset.blockBoard){const bl=currentSheet().blocks.find(x=>x.id===el.dataset.blockBoard);if(bl){bl.boardExerciseId=el.value;if(el.value)bl.image='';save();render();}}
 });
-document.addEventListener('input',event=>{const el=event.target;if(el.id==='model-search'){state.query=el.value;const pos=el.selectionStart;render();const search=$('#model-search');search.focus({preventScroll:true});search.setSelectionRange(pos,pos);}if(el.id==='sheet-search'){state.sheetQuery=el.value;const pos=el.selectionStart;render();const search=$('#sheet-search');search.focus({preventScroll:true});search.setSelectionRange(pos,pos);}if(el.dataset.reflection){store.session.reflection[el.dataset.reflection]=el.value;save();}if(el.dataset.sheet){currentSheet()[el.dataset.sheet]=el.value;save();}if(el.dataset.blockField){const bl=currentSheet().blocks.find(x=>x.id===el.dataset.id);if(bl){bl[el.dataset.blockField]=el.value;save();}}if(el.closest('#exercise-form'))updateLoadHint();});
+function syncBlockParts(box){
+ if(!box)return;
+ const bl=currentSheet().blocks.find(x=>x.id===box.dataset.blockBox);
+ if(!bl)return;
+ const get=k=>box.querySelector(`[data-block-part="${k}"]`)?.value||'';
+ bl.desc=composeBlockDesc({explain:get('explain'),rules:get('rules'),space:get('space'),time:get('time')});
+ save();
+}
+document.addEventListener('input',event=>{const el=event.target;if(el.id==='model-search'){state.query=el.value;const pos=el.selectionStart;render();const search=$('#model-search');search.focus({preventScroll:true});search.setSelectionRange(pos,pos);}if(el.id==='sheet-search'){state.sheetQuery=el.value;const pos=el.selectionStart;render();const search=$('#sheet-search');search.focus({preventScroll:true});search.setSelectionRange(pos,pos);}if(el.dataset.reflection){store.session.reflection[el.dataset.reflection]=el.value;save();}if(el.dataset.sheet){currentSheet()[el.dataset.sheet]=el.value;save();}if(el.dataset.blockPart){syncBlockParts(el.closest('[data-block-box]'));}if(el.dataset.blockField){const bl=currentSheet().blocks.find(x=>x.id===el.dataset.id);if(bl){bl[el.dataset.blockField]=el.value;save();}}if(el.closest('#exercise-form'))updateLoadHint();});
 $('#sheet-image-file').addEventListener('change',async event=>{
  const file=event.target.files[0],target=state.uploadTarget;
  event.target.value='';
@@ -635,7 +712,26 @@ document.addEventListener('pointerdown',event=>{const svg=event.target.closest('
 document.addEventListener('pointermove',event=>{if(!drag)return;const point=pitchPoint(event,drag.svg);if(Math.abs(point.x-drag.start.x)+Math.abs(point.y-drag.start.y)>3)drag.moved=true;if(drag.moved){const p=exercise().board.pieces.find(p=>p.id===drag.id);p.x=Math.max(20,Math.min(980,drag.x+point.x-drag.start.x));p.y=Math.max(20,Math.min(600,drag.y+point.y-drag.start.y));drag.node.setAttribute('transform',`translate(${p.x} ${p.y})`);}});
 document.addEventListener('pointerup',()=>{if(!drag)return;if(drag.moved){state.undo.push(drag.before);if(state.undo.length>30)state.undo.shift();save();}const id=drag.id;drag=null;render();$(`[data-piece="${id}"]`)?.focus({preventScroll:true});});
 document.addEventListener('pointercancel',()=>{if(drag){exercise().board=drag.before;drag=null;render();}});
-document.addEventListener('keydown',event=>{const input=event.target.closest('input,textarea,select');if(state.presentation&&!input){if(['ArrowRight','ArrowLeft'].includes(event.key)){event.preventDefault();slide(event.key==='ArrowRight'?1:-1);}return;}if(input||$('#modal').open)return;
+document.addEventListener('keydown',event=>{
+ const el=event.target;
+ if(el.matches?.('textarea[data-block-part="rules"]')&&event.key==='Enter'&&!event.shiftKey){
+  const start=el.selectionStart,end=el.selectionEnd,val=el.value;
+  const lineStart=val.lastIndexOf('\n',start-1)+1;
+  const lineText=val.slice(lineStart,start);
+  event.preventDefault();
+  if(/^\s*•\s*$/.test(lineText)){
+   el.value=val.slice(0,lineStart)+val.slice(end);
+   el.setSelectionRange(lineStart,lineStart);
+  }else{
+   const insert='\n• ';
+   el.value=val.slice(0,start)+insert+val.slice(end);
+   const pos=start+insert.length;
+   el.setSelectionRange(pos,pos);
+  }
+  syncBlockParts(el.closest('[data-block-box]'));
+  return;
+ }
+ const input=event.target.closest('input,textarea,select');if(state.presentation&&!input){if(['ArrowRight','ArrowLeft'].includes(event.key)){event.preventDefault();slide(event.key==='ArrowRight'?1:-1);}return;}if(input||$('#modal').open)return;
  if(state.view==='board'&&state.piece&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Delete','Backspace'].includes(event.key)){event.preventDefault();if(['Delete','Backspace'].includes(event.key)){actions['delete-piece']();return;}const p=exercise().board.pieces.find(p=>p.id===state.piece);if(!p)return;boardSnapshot();const amount=event.shiftKey?20:5;p.x=Math.max(20,Math.min(980,p.x+(event.key==='ArrowRight'?amount:event.key==='ArrowLeft'?-amount:0)));p.y=Math.max(20,Math.min(600,p.y+(event.key==='ArrowDown'?amount:event.key==='ArrowUp'?-amount:0)));boardChanged();$(`[data-piece="${esc(p.id)}"]`)?.focus({preventScroll:true});}
  if(state.view==='board'&&event.key==='Enter'&&event.target.dataset.piece){state.piece=event.target.dataset.piece;state.tool='move';render();$(`[data-piece="${state.piece}"]`)?.focus({preventScroll:true});}
 });
