@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ka">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#14372d">
+  <meta name="description" content="საფეხბურთო ვარჯიშის დაგეგმვა — პრინციპებიდან მოედნამდე.">
+  <title>მეთოდი — მწვრთნელის სამუშაო სივრცე</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">მთავარ შინაარსზე გადასვლა</a>
+  <aside class="sidebar">
+    <a class="brand" href="#model" aria-label="მეთოდი — მთავარი">
+      <span class="brand-icon">მ</span>
+      <span class="brand-text">მეთოდი<small>სავარჯიშო მეთოდოლოგია</small></span>
+    </a>
+    <nav id="navigation" aria-label="მთავარი ნავიგაცია"></nav>
+    <div class="sidebar-footer">
+      <button class="sidebar-source" data-action="source" data-page="1">
+        <span class="source-dot" aria-hidden="true"></span>
+        <span>წყარო · 52 გვერდი</span>
+      </button>
+    </div>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-meta">
+        <span id="current-page" class="topbar-title">სათამაშო მოდელი</span>
+        <span id="save-status" class="save-status" role="status">შენახულია ამ ბრაუზერში</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="button ghost small" data-action="export" title="სესიის JSON ფაილად ჩამოტვირთვა">ექსპორტი</button>
+        <button class="button dark small" data-action="present">პრეზენტაცია <span aria-hidden="true">▷</span></button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer class="app-footer">
+      <span>მეთოდი · უკეთესი ვარჯიში იწყება მკაფიო მიზნით</span>
+      <button class="text-button" data-action="source" data-page="1">ორიგინალი PDF · 52 გვ.</button>
+    </footer>
+  </div>
+  <dialog id="modal" aria-label="სამუშაო ფანჯარა"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <div id="print-root"></div>
+</body>
+</html>
