@@ -21,13 +21,45 @@ const icons = {
  trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
  up:'<path d="m6 14 6-6 6 6"/>',down:'<path d="m6 10 6 6 6-6"/>',
  move:'<path d="M12 3v18M3 12h18m-6-6-3-3-3 3m6 12-3 3-3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/>',
- line:'<path d="m3 20 17-16m-7 0h7v7"/>',undo:'<path d="M4 10h10a6 6 0 0 1 0 12M4 10l5-5M4 10l5 5"/>',print:'<path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/>'
+ line:'<path d="m3 20 17-16m-7 0h7v7"/>',undo:'<path d="M4 10h10a6 6 0 0 1 0 12M4 10l5-5M4 10l5 5"/>',print:'<path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/>',
+ sheet:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v6M15 4v6M8 14h8M8 17h5"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5-8 8"/>',
+ eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>'
 };
 const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.model}</svg>`;
-const navs = [['model','სათამაშო მოდელი','model'],['planner','სესიის დამგეგმავი','planner'],['board','ტაქტიკური დაფა','pitch'],['method','მეთოდოლოგია','book'],['review','სესიის შეფასება','check'],['library','ჩემი სესიები','folder']];
+const navs = [['sheet','სავარჯიშო კონსპექტი','sheet'],['model','სათამაშო მოდელი','model'],['planner','სესიის დამგეგმავი','planner'],['board','ტაქტიკური დაფა','pitch'],['method','მეთოდოლოგია','book'],['review','სესიის შეფასება','check'],['library','ჩემი სესიები','folder']];
 const KEY = 'metodi.workspace.v1';
+const EQUIPMENT_PRESETS = ['კარები','ნიშნულები','გადასაცმელები','ბურთები','მანეკენები','დგარები','ბარიერები'];
 const blankModel = () => ({phase:'attack',principle:null,subs:[],micros:[],links:{}});
 const exampleModel = () => ({phase:'attack',principle:'p1',subs:['attack-s1','attack-s3'],micros:['attack-m2','attack-m3','attack-m7'],links:{'attack-m2':'attack-s1','attack-m3':'attack-s1','attack-m7':'attack-s3'}});
+function blankSheet(example=false) {
+ return {
+  logo:'',
+  coach:example?'მთავარი მწვრთნელი, ასისტენტი':'',
+  players:example?'2 GK + 20':'',
+  location:example?'სავარჯიშო ბაზა':'',
+  equipment:example?'კარები, ნიშნულები, გადასაცმელები, ბურთები, მანეკენები':'',
+  goal:example?'მაღალი პრესინგი (1-4-4-2) v შეტევის აგება (1-4-3-3)':'',
+  phase:'attack',
+  principle:example?'p1':'',
+  subs:example?['attack-s1','attack-s3']:[],
+  micros:example?['attack-m2','attack-m3','attack-m7']:[],
+  highlightMicro:example?'attack-m2':'',
+  tactics:example?'რონდო 4v2 | პოზ. თამაში 4v4+3 | სიტ. თამაში მეკ.+7v6 | ორმხრივი თამაში 10v10':'',
+  fitness:example?'დინამიური მოთელვა, კოორდინაცია + 1v1':'',
+  who:example?'ბურთიანი გუნდი':'',
+  what:example?'კონსტრუქციის ზონის კონტროლი — თამაშის საიმედო აგება':'',
+  where:example?'A და B ზონა':'',
+  when:example?'შეტევის დაწყება მეკარიდან':'',
+  how:example?'მიღება-გასწორება, კორპუსის პოზიცია, გახსნა':'',
+  blocks:example?[
+   {id:uid(),title:"რონდო 4v2 → 4v2 2x3'",desc:'I სერია - თავისუფალი შეხება\nII სერია - 2 შეხება\n10 გადაცემა = 1 ქულა',image:'',boardExerciseId:''},
+   {id:uid(),title:"პოზიციური თამაში 4v4+3 2x8'",desc:'მოთამაშეები განლაგებული არიან 2 გუნდად:\nI სერია - თავისუფალი შეხება\nII სერია - 2 შეხება\nზედიზედ 5 ერთი შეხება = 1 ქულა',image:'',boardExerciseId:''},
+   {id:uid(),title:"სათამაშო ფორმა 1 · მეკ.+7v6 2x10'",desc:'შეტევის დაწყება მეკარიდან.\nI სერია - მაღალი პრესინგი\nII სერია - გარდამავალი ფაზა',image:'',boardExerciseId:''},
+   {id:uid(),title:"სათამაშო ფორმა 2 · 10v10 2x8'",desc:'ორმხრივი თამაში თამაშის წესებით.\nყურადღება: გახსნის ხაზები და რიტმის ცვლა.',image:'',boardExerciseId:''}
+  ]:Array.from({length:4},()=>({id:uid(),title:'',desc:'',image:'',boardExerciseId:''}))
+ };
+}
 function presetBoard(kind='build') {
  const positions = kind==='rondo' ? [['home',270,170],['home',700,170],['home',270,460],['home',700,460],['away',440,290],['away',560,350]] : [['home',100,310],['home',240,180],['home',240,440],['home',360,90],['home',360,530],['home',430,310],['home',600,190],['home',600,440],['away',370,215],['away',370,400],['away',520,310],['away',670,100],['away',670,520],['away',750,310]];
  let counts={home:0,away:0};
@@ -37,7 +69,7 @@ function newExercise(title='ახალი სავარჯიშო',extra={
  return {id:uid(),title,stage:'main',minutes:15,format:'სიტუაციური თამაში',game:false,players:14,width:50,length:40,resistance:2,sets:3,work:4,rest:1,model:blankModel(),questions:{who:'',what:'',where:'',when:'',how:'',why:''},primary:'',secondary:'',opponent:'',opponentSecondary:'',simplify:'',progress:'',notes:'',board:{pieces:[],lines:[],zones:true,lanes:false},...extra};
 }
 function newSession(example=false) {
- const s={id:uid(),title:example?'შეტევის აგება და პროგრესია':'ახალი სავარჯიშო სესია',team:'U17',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Tbilisi'}),target:90,exercises:[],ratings:{},checks:{},reflection:{positive:'',negative:'',next:''},created:new Date().toISOString()};
+ const s={id:uid(),title:example?'შეტევის აგება და პროგრესია':'ახალი სავარჯიშო სესია',team:'U17',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Tbilisi'}),target:90,exercises:[],ratings:{},checks:{},reflection:{positive:'',negative:'',next:''},sheet:blankSheet(example),created:new Date().toISOString()};
  if(example){
  const common={model:exampleModel(),questions:{who:'მეკარე, მცველები და ნახევარმცველები',what:'თამაშის საიმედო აგება და გადაცემის ხაზების შექმნა',where:'A და B ზონა',when:'შეტევის დაწყება მეკარიდან',how:'გახსნა, ღია კორპუსით მიღება და გადაცემის ხაზის შეთავაზება',why:'პირველი პრესინგის ხაზის გადალახვა ბურთის შენარჩუნებით'},primary:'თამაშის საიმედო აგება',opponent:'შეტევის მიმართულების მიცემა და პრესინგი',simplify:'გაზარდე სივრცე ან შეამცირე წინააღმდეგობა.',progress:'შეამცირე დრო ან დაამატე აქტიური მოწინააღმდეგე.',notes:'საწყისი, რედაქტირებადი მაგალითი. ხანგრძლივობა და პირობები მწვრთნელმა უნდა მოარგოს გუნდს.'};
  s.exercises=[
@@ -47,6 +79,10 @@ function newSession(example=false) {
  newExercise('შეტევის დაწყება · მეკ.+7 v 6',{...clone(common),minutes:37,game:true,players:14,resistance:3,board:presetBoard(),notes:'შეტევის დაწყების მაგალითზე ადაპტაცია (PDF, გვ. 36). აქ მეკარე ცალკე ითვლება: სულ 14 მოთამაშე. სათამაშო ფორმისთვის გამოიყენე დიდი კარი, მეკარე და თამაშის წესები.'}),
  newExercise('აღდგენა და შეჯამება',{...clone(common),stage:'cool',minutes:8,sets:1,work:8,rest:0,format:'აღდგენა',players:16,resistance:0,notes:'ძუნძული, მოდუნება და სესიის განხილვა.',board:{pieces:[],lines:[],zones:true,lanes:false}})
  ];
+ s.sheet.blocks[0].boardExerciseId=s.exercises[1].id;
+ s.sheet.blocks[1].boardExerciseId=s.exercises[2].id;
+ s.sheet.blocks[2].boardExerciseId=s.exercises[3].id;
+ s.sheet.blocks[3].boardExerciseId=s.exercises[0].id;
  }
  return s;
 }
@@ -60,13 +96,46 @@ const safeId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(v);
 function validBoard(b) {
  return b && typeof b.zones==='boolean'&&typeof b.lanes==='boolean'&&Array.isArray(b.pieces)&&b.pieces.length<=100&&new Set(b.pieces.map(p=>p?.id)).size===b.pieces.length&&b.pieces.every(p=>p&&safeId(p.id)&&['home','away','neutral','ball','cone'].includes(p.type)&&bounded(p.x,20,980)&&bounded(p.y,20,600)&&str(p.label))&&Array.isArray(b.lines)&&b.lines.length<=100&&b.lines.every(l=>l&&safeId(l.id)&&['x1','x2'].every(k=>bounded(l[k],20,980))&&['y1','y2'].every(k=>bounded(l[k],20,600)));
 }
+const safeImage=v=>v===''||(typeof v==='string'&&v.length<=650000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
+function validSheet(sh) {
+ if(!sh||typeof sh!=='object'||Array.isArray(sh))return false;
+ const p=D.phases.find(v=>v.id===sh.phase);
+ if(!p)return false;
+ const textKeys=['coach','players','location','equipment','goal','tactics','fitness','who','what','where','when','how'];
+ return safeImage(sh.logo)&&textKeys.every(k=>str(sh[k]))&&(sh.principle===''||p.principles.some(v=>v.id===sh.principle))&&Array.isArray(sh.subs)&&sh.subs.length<=10&&new Set(sh.subs).size===sh.subs.length&&sh.subs.every(id=>p.subs.some(v=>v.id===id))&&Array.isArray(sh.micros)&&sh.micros.length<=10&&new Set(sh.micros).size===sh.micros.length&&sh.micros.every(id=>p.micros.some(v=>v.id===id))&&(sh.highlightMicro===''||sh.micros.includes(sh.highlightMicro))&&Array.isArray(sh.blocks)&&sh.blocks.length>=1&&sh.blocks.length<=6&&new Set(sh.blocks.map(b=>b?.id)).size===sh.blocks.length&&sh.blocks.every(b=>b&&safeId(b.id)&&str(b.title)&&str(b.desc)&&safeImage(b.image)&&(b.boardExerciseId===''||safeId(b.boardExerciseId)));
+}
+function validSavedSheet(rec) {
+ return rec && safeId(rec.id) && str(rec.name) && str(rec.date) && str(rec.updated) && validSheet(rec.data);
+}
 function validSession(s) {
- return s && safeId(s.id)&&str(s.title)&&str(s.team)&&str(s.date)&&bounded(s.target,1,600)&&Array.isArray(s.exercises)&&s.exercises.length<=50&&new Set(s.exercises.map(e=>e?.id)).size===s.exercises.length&&s.exercises.every(e=>e&&safeId(e.id)&&str(e.title)&&D.stages.some(v=>v.id===e.stage)&&D.formats.includes(e.format)&&bounded(e.minutes,1,180)&&bounded(e.players,1,50)&&bounded(e.width,5,120)&&bounded(e.length,5,120)&&bounded(e.resistance,0,3)&&Number.isInteger(e.resistance)&&bounded(e.sets,1,30)&&bounded(e.work,1,60)&&bounded(e.rest,0,30)&&typeof e.game==='boolean'&&validModel(e.model)&&validBoard(e.board)&&e.questions&&D.questions.every(([k])=>str(e.questions[k]))&&['primary','secondary','opponent','opponentSecondary','simplify','progress','notes'].every(k=>str(e[k])))&&s.ratings&&typeof s.ratings==='object'&&Object.entries(s.ratings).every(([k,v])=>/^[0-5]$/.test(k)&&bounded(v,1,5))&&s.checks&&typeof s.checks==='object'&&Object.entries(s.checks).every(([k,v])=>/^\d+-\d+$/.test(k)&&typeof v==='boolean')&&s.reflection&&['positive','negative','next'].every(k=>str(s.reflection[k]));
+ return s && safeId(s.id)&&str(s.title)&&str(s.team)&&str(s.date)&&bounded(s.target,1,600)&&Array.isArray(s.exercises)&&s.exercises.length<=50&&new Set(s.exercises.map(e=>e?.id)).size===s.exercises.length&&s.exercises.every(e=>e&&safeId(e.id)&&str(e.title)&&D.stages.some(v=>v.id===e.stage)&&D.formats.includes(e.format)&&bounded(e.minutes,1,180)&&bounded(e.players,1,50)&&bounded(e.width,5,120)&&bounded(e.length,5,120)&&bounded(e.resistance,0,3)&&Number.isInteger(e.resistance)&&bounded(e.sets,1,30)&&bounded(e.work,1,60)&&bounded(e.rest,0,30)&&typeof e.game==='boolean'&&validModel(e.model)&&validBoard(e.board)&&e.questions&&D.questions.every(([k])=>str(e.questions[k]))&&['primary','secondary','opponent','opponentSecondary','simplify','progress','notes'].every(k=>str(e[k])))&&s.ratings&&typeof s.ratings==='object'&&Object.entries(s.ratings).every(([k,v])=>/^[0-5]$/.test(k)&&bounded(v,1,5))&&s.checks&&typeof s.checks==='object'&&Object.entries(s.checks).every(([k,v])=>/^\d+-\d+$/.test(k)&&typeof v==='boolean')&&s.reflection&&['positive','negative','next'].every(k=>str(s.reflection[k]))&&(s.sheet===undefined||validSheet(s.sheet));
 }
 let store, storageError='';
-try { const raw=localStorage.getItem(KEY); if(raw){const candidate=JSON.parse(raw); if(!candidate||candidate.version!==1||!validSession(candidate.session)||!Array.isArray(candidate.saved)||!candidate.saved.every(validSession))throw Error('Invalid data');store=candidate;} } catch(e){storageError='შენახული მონაცემები ვერ ჩაიტვირთა. ავტომატური შენახვა შეჩერებულია; არსებული ჩანაწერი ხელუხლებელია.';}
-store ||= {version:1,session:newSession(true),saved:[]};
-let state={view:'model',active:store.session.exercises[2]?.id||store.session.exercises[0]?.id||null,phase:(store.session.exercises[2]||store.session.exercises[0])?.model.phase||'attack',query:'',tool:'move',piece:null,lineStart:null,undo:[],presentation:null};
+try { const raw=localStorage.getItem(KEY); if(raw){const candidate=JSON.parse(raw); if(!candidate||candidate.version!==1||!validSession(candidate.session)||!Array.isArray(candidate.saved)||!candidate.saved.every(validSession)||(candidate.sheets!==undefined&&(!Array.isArray(candidate.sheets)||candidate.sheets.length>100||!candidate.sheets.every(validSavedSheet))))throw Error('Invalid data');store=candidate;} } catch(e){storageError='შენახული მონაცემები ვერ ჩაიტვირთა. ავტომატური შენახვა შეჩერებულია; არსებული ჩანაწერი ხელუხლებელია.';}
+store ||= {version:1,session:newSession(true),saved:[],sheets:[]};
+store.sheets ||= [];
+let state={view:'model',sheetMode:'edit',editingSheetId:null,sheetQuery:'',uploadTarget:null,active:store.session.exercises[2]?.id||store.session.exercises[0]?.id||null,phase:(store.session.exercises[2]||store.session.exercises[0])?.model.phase||'attack',query:'',tool:'move',piece:null,lineStart:null,undo:[],presentation:null};
+function currentSheet(){if(!store.session.sheet)store.session.sheet=blankSheet(false);return store.session.sheet;}
+function savedSheets(){if(!Array.isArray(store.sheets))store.sheets=[];return store.sheets;}
+function sheetTitleOf(sh){return sh.goal.trim()||sh.tactics.trim()||sh.coach.trim()||'სავარჯიშო კონსპექტი';}
+function saveCurrentSheet(asNew=false){
+ const sh=currentSheet(),list=savedSheets();
+ const existing=!asNew&&state.editingSheetId?list.find(x=>x.id===state.editingSheetId):null;
+ if(existing){
+  existing.name=sheetTitleOf(sh);existing.date=store.session.date;existing.updated=new Date().toISOString();existing.data=clone(sh);
+  save();render();toast('კონსპექტი განახლებულია ბიბლიოთეკაში.');return;
+ }
+ if(list.length>=100){toast('ბიბლიოთეკაში მაქსიმუმ 100 შენახული კონსპექტია.');return;}
+ const copy=clone(sh);copy.blocks.forEach(b=>{b.id=uid();});
+ const rec={id:uid(),name:sheetTitleOf(sh),date:store.session.date,updated:new Date().toISOString(),data:copy};
+ list.unshift(rec);state.editingSheetId=rec.id;save();render();toast('კონსპექტი შენახულია ბიბლიოთეკაში.');
+}
+function openSavedSheet(id,mode='edit'){
+ const rec=savedSheets().find(x=>x.id===id);if(!rec)return;
+ store.session.sheet=clone(rec.data);
+ if(rec.date)store.session.date=rec.date;
+ state.editingSheetId=rec.id;state.sheetMode=mode;save();render();
+}
 let toastTimer;
 function toast(message) { $('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3800); }
 function save() {
@@ -85,11 +154,251 @@ function activeSelect(){return `<div class="active-exercise"><span>სავა�
 function emptyPrompt(){return `<div class="card empty-state">${icon('planner')}<h2>ჯერ დაამატე სავარჯიშო</h2><p>შემდეგ აირჩევ პრინციპებს და ააწყობ მოედანს.</p><button class="button dark" data-action="add-exercise">სავარჯიშოს დამატება</button></div>`;}
 function render(){
  const hash=location.hash.slice(1);state.view=navs.some(n=>n[0]===hash)?hash:'model';
- $('#navigation').innerHTML=navs.map(([id,title,i])=>`<a href="#${id}" class="${state.view===id?'active':''}" ${state.view===id?'aria-current="page"':''} aria-label="${title}" title="${title}">${icon(i)}<span class="nav-label">${title}</span>${id==='library'?`<span class="nav-count">${store.saved.length+1}</span>`:''}</a>`).join('');
+ $('#navigation').innerHTML=navs.map(([id,title,i])=>`<a href="#${id}" class="${state.view===id?'active':''}" ${state.view===id?'aria-current="page"':''} aria-label="${title}" title="${title}">${icon(i)}<span class="nav-label">${title}</span>${id==='library'?`<span class="nav-count">${store.saved.length+1}</span>`:id==='sheet'&&savedSheets().length?`<span class="nav-count">${savedSheets().length}</span>`:''}</a>`).join('');
  $('#current-page').textContent=navs.find(n=>n[0]===state.view)[1];
- const views={model:renderModel,planner:renderPlanner,board:renderBoard,method:renderMethod,review:renderReview,library:renderLibrary};
+ const views={sheet:renderSheet,model:renderModel,planner:renderPlanner,board:renderBoard,method:renderMethod,review:renderReview,library:renderLibrary};
  $('#main').innerHTML=(storageError?`<div class="notice amber">${esc(storageError)} <button class="text-button" data-action="export">სესიის ექსპორტი</button></div>`:'')+views[state.view]();
  if(storageError)$('#save-status').textContent='ავტომატური შენახვა შეჩერებულია';
+}
+function formatSheetDate(iso){if(!iso)return '';const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);return m?`${m[3]}.${m[2]}.${m[1]}`:iso;}
+function renderBlockDesc(text){
+ const lines=String(text||'').split('\n').map(l=>l.trim()).filter(Boolean);
+ if(!lines.length)return '';
+ return lines.map(line=>{
+  const isBullet=/^[-•*]\s*/.test(line);
+  const clean=line.replace(/^[-•*]\s*/,'');
+  return isBullet?`<div class="sheet-desc-bullet"><span>•</span><span>${esc(clean)}</span></div>`:`<div class="sheet-desc-line">${esc(clean)}</div>`;
+ }).join('');
+}
+function renderSheetPaper(sh,dateIso=store.session.date){
+ const p=D.phases.find(v=>v.id===sh.phase)||D.phases[0];
+ const principle=p.principles.find(v=>v.id===sh.principle);
+ const subTitles=sh.subs.map(id=>p.subs.find(v=>v.id===id)?.title).filter(Boolean);
+ const microItems=sh.micros.map(id=>p.micros.find(v=>v.id===id)).filter(Boolean);
+ const cols=Math.min(4,Math.max(1,sh.blocks.length));
+ const logoCell=sh.logo?`<img src="${sh.logo}" alt="კლუბის ლოგო" class="sheet-logo-img">`:`<div class="sheet-logo-fallback">მ</div>`;
+ return `<div class="sheet-paper">
+  <div class="sheet-top">
+   <div class="sheet-logo-col">${logoCell}</div>
+   <table class="sheet-table">
+    <tbody>
+     <tr>
+      <th>მწვრთნელი</th>
+      <td colspan="3">${esc(sh.coach||'—')}</td>
+      <th>თარიღი</th>
+      <td class="sheet-center">${esc(formatSheetDate(dateIso)||'—')}</td>
+     </tr>
+     <tr>
+      <th>ფეხბურთელი</th>
+      <td class="sheet-center sheet-nowrap">${esc(sh.players||'—')}</td>
+      <th>ინვენტარი</th>
+      <td>${esc(sh.equipment||'—')}</td>
+      <th>ადგილი</th>
+      <td class="sheet-center">${esc(sh.location||'—')}</td>
+     </tr>
+     <tr>
+      <th>მიზანი</th>
+      <td colspan="5"><strong>${esc(sh.goal||'—')}</strong></td>
+     </tr>
+     <tr>
+      <th>ტექნიკა</th>
+      <td colspan="5" class="sheet-tech-cell">
+       <div><strong>პრინციპი:</strong> ${esc(principle?.title||'—')}</div>
+       <div><strong>ქვე პრინციპი:</strong> ${esc(subTitles.join(', ')||'—')}</div>
+       <div><strong>ქვე-ქვე პრინციპი:</strong> ${microItems.length?microItems.map(item=>item.id===sh.highlightMicro?`<span class="sheet-highlight">${esc(item.title)}</span>`:esc(item.title)).join(', '):'—'}</div>
+      </td>
+     </tr>
+     <tr>
+      <th>ტაქტიკა</th>
+      <td colspan="5"><strong>${esc(sh.tactics||'—')}</strong></td>
+     </tr>
+     <tr>
+      <th>ფიტნესი</th>
+      <td colspan="5">${esc(sh.fitness||'—')}</td>
+     </tr>
+     <tr>
+      <td colspan="6" class="sheet-questions-cell">
+       <div class="sheet-q-grid">
+        <span class="sheet-q-label">ვინ?</span><span>${esc(sh.who||'—')}</span>
+        <span class="sheet-q-label">რა?</span><span>${esc(sh.what||'—')}</span>
+        <span class="sheet-q-label">სად?</span><span>${esc(sh.where||'—')}</span>
+        <span class="sheet-q-label">როდის?</span><span>${esc(sh.when||'—')}</span>
+        <span class="sheet-q-label">როგორ?</span><span>${esc(sh.how||'—')}</span>
+       </div>
+      </td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="sheet-blocks-preview" style="--sheet-cols:${cols}">
+   ${sh.blocks.map((b,idx)=>{
+    const linkedEx=b.boardExerciseId?store.session.exercises.find(e=>e.id===b.boardExerciseId):null;
+    const visual=b.image?`<img src="${b.image}" alt="${esc(b.title||`სქემა ${idx+1}`)}" class="sheet-block-photo">`:linkedEx?`<div class="sheet-block-svg">${pitchSVG(linkedEx.board,false)}</div>`:`<div class="sheet-block-empty">სქემა არ არის ატვირთული</div>`;
+    return `<div class="sheet-block-col">
+     <div class="sheet-block-title">${esc(b.title||`სავარჯიშო ${idx+1}`)}</div>
+     <div class="sheet-block-desc">${renderBlockDesc(b.desc)}</div>
+     <div class="sheet-block-visual">${visual}</div>
+    </div>`;
+   }).join('')}
+  </div>
+ </div>`;
+}
+function renderSheetLibrary(){
+ const list=savedSheets(),q=state.sheetQuery.trim().toLocaleLowerCase('ka');
+ const filtered=list.filter(rec=>{
+  if(!q)return true;
+  const hay=[rec.name,rec.date,rec.data.coach,rec.data.location,rec.data.goal,rec.data.tactics,rec.data.fitness].join(' ').toLocaleLowerCase('ka');
+  return hay.includes(q);
+ });
+ return `<div class="sheet-lib-toolbar">
+  <div class="search">${icon('search')}<input id="sheet-search" type="search" placeholder="ძიება შენახულ კონსპექტებში..." aria-label="ძიება შენახულ კონსპექტებში" value="${esc(state.sheetQuery)}"></div>
+  <div class="sheet-lib-toolbar-actions">
+   <button class="button subtle small" data-action="sheet-save-new">${icon('check')} მიმდინარის შენახვა</button>
+   <button class="button dark small" data-action="sheet-new">${icon('plus')} ახალი კონსპექტი</button>
+  </div>
+ </div>
+ ${!list.length?`<div class="card empty-state">${icon('sheet')}<h2>შენახული კონსპექტები ჯერ არ არის</h2><p>შეავსე კონსპექტი და დააჭირე „შენახვას“ — ყველა შენახული ფურცელი აქ მოიყრის თავს.</p><div class="empty-actions"><button class="button dark" data-action="sheet-save">მიმდინარე კონსპექტის შენახვა</button><button class="button" data-action="sheet-mode" data-id="edit">რედაქტირებაზე დაბრუნება</button></div></div>`
+ :!filtered.length?`<div class="card empty-state">${icon('search')}<h2>შედეგი ვერ მოიძებნა</h2><p>სცადე სხვა საძიებო სიტყვა.</p></div>`
+ :`<div class="sheet-lib-grid">${filtered.map(rec=>{
+  const ph=D.phases.find(v=>v.id===rec.data.phase);
+  const pr=ph?.principles.find(v=>v.id===rec.data.principle);
+  const isOpen=state.editingSheetId===rec.id;
+  const meta=[rec.data.coach,rec.data.location,rec.data.players].filter(Boolean).join(' · ');
+  const imgCount=rec.data.blocks.filter(b=>b.image||b.boardExerciseId).length;
+  return `<article class="card sheet-lib-card ${isOpen?'is-active':''}">
+   <div class="sheet-lib-tags">
+    <span class="tag">${esc(formatSheetDate(rec.date)||'უცნობი თარიღი')}</span>
+    ${ph?`<span class="tag outline">${esc(ph.short)}</span>`:''}
+    <span class="tag outline">${rec.data.blocks.length} ბლოკი${imgCount?` · ${imgCount} სქემა`:''}</span>
+    ${isOpen?'<span class="tag game">გახსნილია</span>':''}
+   </div>
+   <h3>${esc(rec.name)}</h3>
+   ${meta?`<p class="sheet-lib-meta">${esc(meta)}</p>`:''}
+   ${pr?`<div class="sheet-lib-principle">${esc(pr.title)}</div>`:''}
+   <div class="sheet-lib-actions">
+    <button class="button dark small" data-action="sheet-open" data-id="${esc(rec.id)}">გახსნა</button>
+    <button class="button subtle small" data-action="sheet-preview-saved" data-id="${esc(rec.id)}">ნახვა</button>
+    <button class="button ghost small" data-action="sheet-duplicate-saved" data-id="${esc(rec.id)}">ასლი</button>
+    <button class="icon-button" data-action="sheet-print-saved" data-id="${esc(rec.id)}" aria-label="${esc(rec.name)} — ბეჭდვა">${icon('print')}</button>
+    <button class="icon-button danger" data-action="sheet-delete-saved" data-id="${esc(rec.id)}" aria-label="${esc(rec.name)} — წაშლა">${icon('trash')}</button>
+   </div>
+  </article>`;
+ }).join('')}</div>`}`;
+}
+function renderSheet(){
+ const sh=currentSheet(),p=D.phases.find(v=>v.id===sh.phase)||D.phases[0],list=savedSheets();
+ const editingRec=state.editingSheetId?list.find(x=>x.id===state.editingSheetId):null;
+ const availSubs=p.subs.filter(s=>!sh.subs.includes(s.id));
+ const availMicros=p.micros.filter(m=>!sh.micros.includes(m.id));
+ const equipList=sh.equipment.split(',').map(v=>v.trim()).filter(Boolean);
+ const modeSwitch=`<div class="segmented" role="tablist" aria-label="კონსპექტის რეჟიმი"><button class="seg-btn ${state.sheetMode==='edit'?'active':''}" data-action="sheet-mode" data-id="edit" aria-selected="${state.sheetMode==='edit'}">${icon('edit')} რედაქტირება</button><button class="seg-btn ${state.sheetMode==='preview'?'active':''}" data-action="sheet-mode" data-id="preview" aria-selected="${state.sheetMode==='preview'}">${icon('eye')} ფურცლის ნახვა</button><button class="seg-btn ${state.sheetMode==='library'?'active':''}" data-action="sheet-mode" data-id="library" aria-selected="${state.sheetMode==='library'}">${icon('folder')} ბიბლიოთეკა${list.length?` <span class="seg-count">${list.length}</span>`:''}</button></div>${state.sheetMode!=='library'?`<button class="button small" data-action="sheet-save">${icon('check')} ${editingRec?'განახლება':'შენახვა'}</button><button class="button dark small" data-action="print-sheet">${icon('print')} ბეჭდვა / PDF</button>`:''}`;
+ if(state.sheetMode==='library'){
+  return heading('სავარჯიშო კონსპექტი','შენახული კონსპექტების ბიბლიოთეკა — გახსენი, დააკოპირე ან დაბეჭდე ნებისმიერი ვარჯიშის ფურცელი.',modeSwitch)+renderSheetLibrary();
+ }
+ if(state.sheetMode==='preview'){
+  return heading('სავარჯიშო კონსპექტი','ერთგვერდიანი A4 ჰორიზონტალური ფურცელი — მზადაა დასაბეჭდად ან PDF-ად შესანახად.',modeSwitch)+
+  `<div class="sheet-preview-stage">${renderSheetPaper(sh)}</div>`;
+ }
+ return heading('სავარჯიშო კონსპექტი','ააწყვე სავარჯიშო გეგმის ფურცელი — აირჩიე პრინციპები, შეიყვანე დეტალები და ატვირთე სქემები.',modeSwitch)+
+ `<div class="sheet-status-bar">
+  <span class="sheet-status-text">${editingRec?`რედაქტირებ შენახულ კონსპექტს: <strong>${esc(editingRec.name)}</strong>`:'ახალი კონსპექტი · ჯერ არ არის დამატებული ბიბლიოთეკაში'}</span>
+  <div class="sheet-status-actions">
+   ${editingRec?'<button class="text-button" data-action="sheet-save-new">ახალ ასლად შენახვა</button>':''}
+   <button class="text-button" data-action="sheet-new">+ ახალი ცარიელი</button>
+  </div>
+ </div>`+
+ `<div class="sheet-editor">
+  <section class="card">
+   <div class="sheet-card-head">
+    <h2>ზოგადი ინფორმაცია</h2>
+    <div class="logo-upload-bar">
+     ${sh.logo?`<img src="${sh.logo}" alt="ლოგო" class="logo-thumb"><button class="button ghost small" data-action="sheet-clear-logo">ლოგოს წაშლა</button>`:''}
+     <button class="button subtle small" data-action="sheet-upload-logo">${icon('image')} ${sh.logo?'ლოგოს შეცვლა':'ლოგოს ატვირთვა'}</button>
+    </div>
+   </div>
+   <div class="form-grid three">
+    <label class="field">მწვრთნელი<input data-sheet="coach" maxlength="300" placeholder="სახელი, გვარი..." value="${esc(sh.coach)}"></label>
+    <label class="field">თარიღი<input type="date" data-session="date" value="${esc(store.session.date)}"></label>
+    <label class="field">ადგილი<input data-sheet="location" maxlength="200" placeholder="მაგ: სავარჯიშო ბაზა" value="${esc(sh.location)}"></label>
+    <label class="field">ფეხბურთელი<input data-sheet="players" maxlength="120" placeholder="მაგ: 2 GK + 20" value="${esc(sh.players)}"></label>
+    <label class="field sheet-span-2">მიზანი<input data-sheet="goal" maxlength="300" placeholder="მაგ: მაღალი პრესინგი (1-4-4-2) v შეტევის აგება (1-4-3-3)" value="${esc(sh.goal)}"></label>
+    <div class="field full">
+     <label class="field">ინვენტარი<input data-sheet="equipment" maxlength="400" placeholder="კარები, ნიშნულები, ბურთები..." value="${esc(sh.equipment)}"></label>
+     <div class="chip-bar">${EQUIPMENT_PRESETS.map(item=>`<button type="button" class="quick-chip ${equipList.includes(item)?'active':''}" data-action="sheet-equip" data-id="${esc(item)}">${equipList.includes(item)?'✓ ':'+ '}${esc(item)}</button>`).join('')}</div>
+    </div>
+   </div>
+  </section>
+  <section class="card">
+   <div class="sheet-card-head">
+    <h2>ტექნიკა, ტაქტიკა და ფიტნესი</h2>
+    <button class="text-button" data-action="sheet-from-model">სათამაშო მოდელიდან გადმოტანა</button>
+   </div>
+   <div class="form-grid">
+    <label class="field">თამაშის ფაზა<select data-sheet-select="phase">${D.phases.map(ph=>`<option value="${ph.id}" ${ph.id===sh.phase?'selected':''}>${esc(ph.title)} — ${esc(ph.caption)}</option>`).join('')}</select></label>
+    <label class="field">პრინციპი<select data-sheet-select="principle"><option value="">აირჩიე პრინციპი...</option>${p.principles.map(pr=>`<option value="${pr.id}" ${pr.id===sh.principle?'selected':''}>${esc(pr.title)}</option>`).join('')}</select></label>
+    <div class="field">
+     <span>ქვეპრინციპები</span>
+     <select data-sheet-add="sub" aria-label="ქვეპრინციპის დამატება"><option value="">+ დაამატე ქვეპრინციპი...</option>${availSubs.map(s=>`<option value="${s.id}">${s.n}. ${esc(s.title)}</option>`).join('')}</select>
+     <div class="selected-chips">${sh.subs.length?sh.subs.map(id=>{const item=p.subs.find(s=>s.id===id);return item?`<span class="pill-chip"><span>${esc(item.title)}</span><button type="button" data-action="sheet-remove-sub" data-id="${esc(id)}" aria-label="${esc(item.title)} — წაშლა">×</button></span>`:'';}).join(''):'<span class="chip-empty">ჯერ არ არის არჩეული</span>'}</div>
+    </div>
+    <div class="field">
+     <span>ქვე-ქვე პრინციპები <small class="muted">(დააწკაპუნე მთავარი აქცენტის გამოსაყოფად)</small></span>
+     <select data-sheet-add="micro" aria-label="ქვე-ქვე პრინციპის დამატება"><option value="">+ დაამატე ქვე-ქვე პრინციპი...</option>${availMicros.map(m=>`<option value="${m.id}">${esc(m.title)}</option>`).join('')}</select>
+     <div class="selected-chips">${sh.micros.length?sh.micros.map(id=>{const item=p.micros.find(m=>m.id===id);const hi=sh.highlightMicro===id;return item?`<span class="pill-chip ${hi?'accent':''}"><button type="button" class="pill-label" data-action="sheet-highlight-micro" data-id="${esc(id)}" title="მთავარ აქცენტად მონიშვნა">${hi?'★ ':''}${esc(item.title)}</button><button type="button" data-action="sheet-remove-micro" data-id="${esc(id)}" aria-label="${esc(item.title)} — წაშლა">×</button></span>`:'';}).join(''):'<span class="chip-empty">ჯერ არ არის არჩეული</span>'}</div>
+    </div>
+    <div class="field full">
+     <div class="field-head"><span>ტაქტიკა</span><button type="button" class="text-button" data-action="sheet-tactics-from-blocks">ბლოკებიდან შევსება</button></div>
+     <input data-sheet="tactics" maxlength="500" placeholder="მაგ: რონდო 5v3 → 5v3 | პოზ. თამაში GK+3v3 → 2v2+1 | სიტ. თამაში GK+6v6" value="${esc(sh.tactics)}">
+    </div>
+    <label class="field full">ფიტნესი<input data-sheet="fitness" maxlength="400" placeholder="მაგ: დინამიური მოთელვა, კოორდინაცია + 1v1" value="${esc(sh.fitness)}"></label>
+   </div>
+  </section>
+  <section class="card">
+   <div class="sheet-card-head">
+    <h2>5 მთავარი კითხვა</h2>
+    <button class="text-button" data-action="sheet-fill-5w">პრინციპებიდან შევსება</button>
+   </div>
+   <div class="form-grid">
+    <label class="field">ვინ?<input data-sheet="who" list="sheet-who-list" maxlength="250" placeholder="მაგ: უბურთო გუნდი" value="${esc(sh.who)}"></label>
+    <label class="field">სად?<input data-sheet="where" list="sheet-where-list" maxlength="250" placeholder="მაგ: III ზონა - თავდაცვა" value="${esc(sh.where)}"></label>
+    <label class="field full">რა?<input data-sheet="what" maxlength="400" placeholder="მაგ: მოწინააღმდეგის შეტევის აგების კონტროლი" value="${esc(sh.what)}"></label>
+    <label class="field">როდის?<input data-sheet="when" maxlength="300" placeholder="მაგ: როცა მოწინააღმდეგე ბურთს ფლანგზე გაიტანს" value="${esc(sh.when)}"></label>
+    <label class="field">როგორ?<input data-sheet="how" maxlength="400" placeholder="კონკრეტული მოქმედებები..." value="${esc(sh.how)}"></label>
+   </div>
+   <datalist id="sheet-who-list"><option value="ბურთიანი გუნდი"><option value="უბურთო გუნდი"><option value="მთელი გუნდი"><option value="მეკარე და მცველები"><option value="ნახევარმცველები და შემტევები"></datalist>
+   <datalist id="sheet-where-list"><option value="A ზონა (I ზონა)"><option value="B ზონა (II ზონა)"><option value="C ზონა (III ზონა)"><option value="A და B ზონა"><option value="ნახევარი მოედანი"><option value="მთელი მოედანი"></datalist>
+  </section>
+  <section class="card">
+   <div class="sheet-card-head">
+    <div><h2>ვარჯიშის ბლოკები და სქემები</h2><p class="muted" style="margin:2px 0 0;font-size:12.5px">აირჩიე ფოტო მოწყობილობიდან ან მიაბი ტაქტიკური დაფა.</p></div>
+    <button class="button subtle small" data-action="sheet-add-block" ${sh.blocks.length>=6?'disabled':''}>${icon('plus')} ბლოკის დამატება (${sh.blocks.length}/6)</button>
+   </div>
+   <div class="sheet-blocks-grid">
+    ${sh.blocks.map((b,i)=>{
+     const linkedEx=b.boardExerciseId?store.session.exercises.find(e=>e.id===b.boardExerciseId):null;
+     return `<article class="sheet-block-editor">
+      <div class="sheet-block-head">
+       <span class="step-badge">${i+1}</span>
+       <input data-block-field="title" data-id="${esc(b.id)}" maxlength="160" placeholder="სათაური და დრო (მაგ: რონდო 5v3 · 2x3')" aria-label="ბლოკი ${i+1} — სათაური" value="${esc(b.title)}">
+       <button class="icon-button danger" data-action="sheet-delete-block" data-id="${esc(b.id)}" ${sh.blocks.length<=1?'disabled':''} aria-label="ბლოკი ${i+1} — წაშლა">${icon('trash')}</button>
+      </div>
+      <textarea data-block-field="desc" data-id="${esc(b.id)}" maxlength="2000" placeholder="აღწერა, სერიები, შეხებების შეზღუდვა და ქულები..." aria-label="ბლოკი ${i+1} — აღწერა">${esc(b.desc)}</textarea>
+      <div class="sheet-media-box">
+       ${b.image?`<div class="sheet-media-preview"><img src="${b.image}" alt="ატვირთული სქემა"></div>`:linkedEx?`<div class="sheet-media-preview">${pitchSVG(linkedEx.board,false)}</div>`:`<div class="sheet-media-placeholder">${icon('image')}<span>ატვირთე სქემის ფოტო ან აირჩიე დაფა</span></div>`}
+       <div class="sheet-media-controls">
+        <button type="button" class="button subtle small" data-action="sheet-upload-block" data-id="${esc(b.id)}">${icon('image')} ${b.image?'ფოტოს შეცვლა':'ფოტოს ატვირთვა'}</button>
+        ${b.image?`<button type="button" class="button ghost small" data-action="sheet-clear-image" data-id="${esc(b.id)}">წაშლა</button>`:''}
+        <select class="board-link-select" data-block-board="${esc(b.id)}" aria-label="ბლოკი ${i+1} — ტაქტიკური დაფა">
+         <option value="">დაფის მიბმა...</option>
+         ${store.session.exercises.map(ex=>`<option value="${esc(ex.id)}" ${b.boardExerciseId===ex.id&&!b.image?'selected':''}>${esc(ex.title)}</option>`).join('')}
+        </select>
+       </div>
+      </div>
+     </article>`;
+    }).join('')}
+   </div>
+  </section>
+ </div>`;
 }
 function renderModel(){
  const p=D.phases.find(p=>p.id===state.phase),m=currentModel(),same=p.id===m.phase,principle=same?m.principle:null,subs=same?m.subs:[],micros=same?m.micros:[];
@@ -148,7 +457,29 @@ function download(filename,content,type){const a=document.createElement('a'),url
 function exportSession(s=store.session){download(`metodi-${s.date||'session'}.json`,JSON.stringify({app:'metodi',version:1,session:s},null,2),'application/json');toast('სესიის ფაილი ჩამოიტვირთა.');}
 function archive(){const copy=clone(store.session);copy.id=uid();copy.created=new Date().toISOString();store.saved.unshift(copy);save();toast('სესიის ასლი შენახულია ბიბლიოთეკაში.');if(state.view==='library')render();}
 function loadSession(s){archive();store.session=clone(s);store.session.id=uid();setActive(store.session.exercises[0]?.id||null);save();goto('planner');render();}
-function printSession(){const s=store.session;$('#print-root').innerHTML=`<h1>${esc(s.title)}</h1><p>${esc(s.team)} · ${esc(s.date)} · ${stats().total} წუთი</p><h2>მეთოდური შემოწმება</h2><ul>${validations().map(([ok,t])=>`<li>${ok?'✓':'!'} ${esc(t)}</li>`).join('')}</ul>${s.exercises.map(e=>`<section class="print-exercise"><h2>${esc(e.title)} · ${e.minutes} წთ</h2><p>${D.stages.find(p=>p.id===e.stage).title} · ${esc(e.format)} · ${e.players} მოთამაშე · ${e.width} × ${e.length} მ<br>${D.resistance[e.resistance]} · ${e.sets} × ${e.work} წთ / დასვენება ${e.rest} წთ</p>${treeHTML(e.model)}${pitchSVG(e.board)}${D.questions.map(([k,title])=>`<p><b>${title}</b> ${esc(e.questions[k]||'—')}</p>`).join('')}${[['primary','ძირითადი თემა'],['secondary','გეგმა B'],['opponent','მოწინააღმდეგე'],['opponentSecondary','მოწინააღმდეგის მეორადი თემა'],['simplify','გამარტივება'],['progress','გართულება'],['notes','შენიშვნები']].map(([k,t])=>`<p><b>${t}:</b> ${esc(e[k]||'—')}</p>`).join('')}</section>`).join('')}<section class="print-exercise"><h2>სესიის შეფასება</h2>${D.review.map((r,i)=>`<h3>${r.title} · ${s.ratings[i]||'—'} / 5</h3><ul>${r.items.map((item,j)=>`<li>${s.checks[`${i}-${j}`]?'✓':'○'} ${item}</li>`).join('')}</ul>`).join('')}${[['positive','დადებითი'],['negative','უარყოფითი'],['next','შემდეგი ნაბიჯი']].map(([k,t])=>`<p><b>${t}:</b> ${esc(s.reflection[k]||'—')}</p>`).join('')}</section>`;window.print();}
+function printSession(){document.body.classList.remove('print-sheet-mode');const s=store.session;$('#print-root').innerHTML=`<h1>${esc(s.title)}</h1><p>${esc(s.team)} · ${esc(s.date)} · ${stats().total} წუთი</p><h2>მეთოდური შემოწმება</h2><ul>${validations().map(([ok,t])=>`<li>${ok?'✓':'!'} ${esc(t)}</li>`).join('')}</ul>${s.exercises.map(e=>`<section class="print-exercise"><h2>${esc(e.title)} · ${e.minutes} წთ</h2><p>${D.stages.find(p=>p.id===e.stage).title} · ${esc(e.format)} · ${e.players} მოთამაშე · ${e.width} × ${e.length} მ<br>${D.resistance[e.resistance]} · ${e.sets} × ${e.work} წთ / დასვენება ${e.rest} წთ</p>${treeHTML(e.model)}${pitchSVG(e.board)}${D.questions.map(([k,title])=>`<p><b>${title}</b> ${esc(e.questions[k]||'—')}</p>`).join('')}${[['primary','ძირითადი თემა'],['secondary','გეგმა B'],['opponent','მოწინააღმდეგე'],['opponentSecondary','მოწინააღმდეგის მეორადი თემა'],['simplify','გამარტივება'],['progress','გართულება'],['notes','შენიშვნები']].map(([k,t])=>`<p><b>${t}:</b> ${esc(e[k]||'—')}</p>`).join('')}</section>`).join('')}<section class="print-exercise"><h2>სესიის შეფასება</h2>${D.review.map((r,i)=>`<h3>${r.title} · ${s.ratings[i]||'—'} / 5</h3><ul>${r.items.map((item,j)=>`<li>${s.checks[`${i}-${j}`]?'✓':'○'} ${item}</li>`).join('')}</ul>`).join('')}${[['positive','დადებითი'],['negative','უარყოფითი'],['next','შემდეგი ნაბიჯი']].map(([k,t])=>`<p><b>${t}:</b> ${esc(s.reflection[k]||'—')}</p>`).join('')}</section>`;window.print();}
+function printSheet(sh=currentSheet(),dateIso=store.session.date){document.body.classList.add('print-sheet-mode');$('#print-root').innerHTML=`<div class="print-sheet-page">${renderSheetPaper(sh,dateIso)}</div>`;window.print();}
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-sheet-mode'));
+function compressImageFile(file,maxDim=860,keepAlpha=false){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+  img.onload=()=>{
+   URL.revokeObjectURL(url);
+   const scale=Math.min(1,maxDim/Math.max(img.width||1,img.height||1));
+   const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext('2d');
+   if(!keepAlpha){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);}
+   ctx.drawImage(img,0,0,w,h);
+   let out=keepAlpha?canvas.toDataURL('image/png'):canvas.toDataURL('image/jpeg',0.78);
+   if(!safeImage(out))out=canvas.toDataURL('image/jpeg',0.58);
+   if(!safeImage(out))reject(Error('too-large'));else resolve(out);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('decode'));};
+  img.src=url;
+ });
+}
 function boardSnapshot(){if(exercise()){state.undo.push(clone(exercise().board));if(state.undo.length>30)state.undo.shift();}}
 function boardChanged(){save();render();}
 function changePrinciple(id){const m=currentModel(),p=D.phases.find(p=>p.id===state.phase);if(!exercise())return;if(m.principle===id)return;const apply=()=>{exercise().model={phase:p.id,principle:id,subs:[],micros:[],links:{}};save();render();};if(m.principle&&(m.subs.length||m.micros.length))confirmAction('შევცვალოთ მთავარი პრინციპი?','ამ სავარჯიშოს არსებული ქვე და ქვე-ქვე პრინციპები გასუფთავდება. ახალი კავშირების არჩევას თავიდან დაიწყებ.',apply);else apply();}
@@ -173,7 +504,30 @@ const actions={
  'preset':b=>{boardSnapshot();exercise().board=presetBoard(b.dataset.id);state.piece=null;state.lineStart=null;boardChanged();},
  'delete-piece':()=>{if(state.piece){boardSnapshot();exercise().board.pieces=exercise().board.pieces.filter(p=>p.id!==state.piece);state.piece=null;boardChanged();}},
  'board-svg':()=>{const svg=pitchSVG(exercise().board).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');download('metodi-tactical-board.svg',svg,'image/svg+xml');toast('ტაქტიკური დაფა ჩამოიტვირთა.');},
- 'fill-questions':b=>{const e=store.session.exercises.find(e=>e.id===b.dataset.id),f=$('#exercise-form'),p=phaseOf(e.model);f.elements['q-what'].value=principleOf(e.model)?.title||'';f.elements['q-how'].value=e.model.micros.map(id=>p.micros.find(v=>v.id===id).title).join('; ');f.elements['q-when'].value=p.title;toast('რა, როგორ და როდის შევსებულია არჩეული ფოკუსიდან.');}
+ 'fill-questions':b=>{const e=store.session.exercises.find(e=>e.id===b.dataset.id),f=$('#exercise-form'),p=phaseOf(e.model);f.elements['q-what'].value=principleOf(e.model)?.title||'';f.elements['q-how'].value=e.model.micros.map(id=>p.micros.find(v=>v.id===id).title).join('; ');f.elements['q-when'].value=p.title;toast('რა, როგორ და როდის შევსებულია არჩეული ფოკუსიდან.');},
+ 'sheet-mode':b=>{state.sheetMode=['edit','preview','library'].includes(b.dataset.id)?b.dataset.id:'edit';render();},
+ 'sheet-save':()=>saveCurrentSheet(false),
+ 'sheet-save-new':()=>saveCurrentSheet(true),
+ 'sheet-new':()=>{store.session.sheet=blankSheet(false);state.editingSheetId=null;state.sheetMode='edit';save();render();toast('დაწყებულია ახალი ცარიელი კონსპექტი.');},
+ 'sheet-open':b=>openSavedSheet(b.dataset.id,'edit'),
+ 'sheet-preview-saved':b=>openSavedSheet(b.dataset.id,'preview'),
+ 'sheet-duplicate-saved':b=>{const list=savedSheets(),orig=list.find(x=>x.id===b.dataset.id);if(!orig)return;if(list.length>=100){toast('ბიბლიოთეკაში მაქსიმუმ 100 კონსპექტია.');return;}const copy=clone(orig);copy.id=uid();copy.name+=' · ასლი';copy.updated=new Date().toISOString();copy.data.blocks.forEach(bl=>{bl.id=uid();});list.unshift(copy);save();render();toast('კონსპექტის ასლი შენახულია.');},
+ 'sheet-print-saved':b=>{const rec=savedSheets().find(x=>x.id===b.dataset.id);if(rec)printSheet(rec.data,rec.date);},
+ 'sheet-delete-saved':b=>confirmAction('წავშალოთ შენახული კონსპექტი?','კონსპექტი წაიშლება ბიბლიოთეკიდან.',()=>{store.sheets=savedSheets().filter(x=>x.id!==b.dataset.id);if(state.editingSheetId===b.dataset.id)state.editingSheetId=null;save();render();toast('კონსპექტი წაშლილია.');}),
+ 'print-sheet':()=>printSheet(),
+ 'sheet-upload-logo':()=>{state.uploadTarget={kind:'logo'};$('#sheet-image-file').click();},
+ 'sheet-clear-logo':()=>{currentSheet().logo='';save();render();toast('ლოგო წაშლილია.');},
+ 'sheet-equip':b=>{const sh=currentSheet(),item=b.dataset.id,parts=sh.equipment.split(',').map(v=>v.trim()).filter(Boolean),idx=parts.indexOf(item);if(idx>=0)parts.splice(idx,1);else parts.push(item);sh.equipment=parts.join(', ');save();render();},
+ 'sheet-from-model':()=>{const m=currentModel(),sh=currentSheet(),p=phaseOf(m);if(!m.principle){toast('სათამაშო მოდელში ჯერ პრინციპი არ არის არჩეული.');return;}sh.phase=m.phase;sh.principle=m.principle;sh.subs=[...m.subs];sh.micros=[...m.micros];sh.highlightMicro=m.micros[0]||'';if(!sh.what)sh.what=principleOf(m)?.title||'';if(!sh.how)sh.how=m.micros.map(id=>p.micros.find(v=>v.id===id)?.title).filter(Boolean).join(', ');save();render();toast('პრინციპები გადმოტანილია სათამაშო მოდელიდან.');},
+ 'sheet-remove-sub':b=>{const sh=currentSheet();sh.subs=sh.subs.filter(id=>id!==b.dataset.id);save();render();},
+ 'sheet-remove-micro':b=>{const sh=currentSheet();sh.micros=sh.micros.filter(id=>id!==b.dataset.id);if(sh.highlightMicro===b.dataset.id)sh.highlightMicro='';save();render();},
+ 'sheet-highlight-micro':b=>{const sh=currentSheet();sh.highlightMicro=sh.highlightMicro===b.dataset.id?'':b.dataset.id;save();render();},
+ 'sheet-tactics-from-blocks':()=>{const sh=currentSheet(),titles=sh.blocks.map(bl=>bl.title.trim()).filter(Boolean);if(!titles.length){toast('ჯერ შეავსე ქვედა ბლოკების სათაურები.');return;}sh.tactics=titles.join(' | ');save();render();toast('ტაქტიკა შევსებულია ბლოკების სათაურებიდან.');},
+ 'sheet-fill-5w':()=>{const sh=currentSheet(),p=D.phases.find(v=>v.id===sh.phase);if(!p)return;const pr=p.principles.find(v=>v.id===sh.principle);sh.what=pr?.title||sh.what;const micros=sh.micros.map(id=>p.micros.find(v=>v.id===id)?.title).filter(Boolean);if(micros.length)sh.how=micros.join(', ');if(!sh.who)sh.who=p.id==='defend'||p.id==='loss'?'უბურთო გუნდი':'ბურთიანი გუნდი';save();render();toast('კითხვები შევსებულია არჩეული პრინციპებიდან.');},
+ 'sheet-add-block':()=>{const sh=currentSheet();if(sh.blocks.length>=6)return;sh.blocks.push({id:uid(),title:'',desc:'',image:'',boardExerciseId:''});save();render();},
+ 'sheet-delete-block':b=>{const sh=currentSheet();if(sh.blocks.length<=1)return;sh.blocks=sh.blocks.filter(bl=>bl.id!==b.dataset.id);save();render();},
+ 'sheet-upload-block':b=>{state.uploadTarget={kind:'block',id:b.dataset.id};$('#sheet-image-file').click();},
+ 'sheet-clear-image':b=>{const bl=currentSheet().blocks.find(x=>x.id===b.dataset.id);if(bl){bl.image='';save();render();}}
 };
 function moveExercise(id,d){const es=store.session.exercises,i=es.findIndex(e=>e.id===id);if(i+d<0||i+d>=es.length)return;[es[i],es[i+d]]=[es[i+d],es[i]];save();render();}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(button&&!button.disabled)actions[button.dataset.action]?.(button);});
@@ -187,8 +541,25 @@ document.addEventListener('change',event=>{
  if(el.dataset.board){boardSnapshot();exercise().board[el.dataset.board]=el.checked;boardChanged();}
  if(el.dataset.review){store.session.checks[el.dataset.review]=el.checked;save();const y=window.scrollY;render();window.scrollTo(0,y);$(`[data-review="${el.dataset.review}"]`)?.focus({preventScroll:true});}
  if(el.id==='piece-label'){const piece=exercise()?.board.pieces.find(p=>p.id===state.piece);if(piece){boardSnapshot();piece.label=el.value;boardChanged();}}
+ if(el.dataset.sheetSelect==='phase'){const sh=currentSheet();sh.phase=el.value;sh.principle='';sh.subs=[];sh.micros=[];sh.highlightMicro='';save();render();}
+ if(el.dataset.sheetSelect==='principle'){currentSheet().principle=el.value;save();render();}
+ if(el.dataset.sheetAdd==='sub'&&el.value){const sh=currentSheet();if(sh.subs.length<10&&!sh.subs.includes(el.value)){sh.subs.push(el.value);save();render();}}
+ if(el.dataset.sheetAdd==='micro'&&el.value){const sh=currentSheet();if(sh.micros.length<10&&!sh.micros.includes(el.value)){sh.micros.push(el.value);save();render();}}
+ if(el.dataset.blockBoard){const bl=currentSheet().blocks.find(x=>x.id===el.dataset.blockBoard);if(bl){bl.boardExerciseId=el.value;if(el.value)bl.image='';save();render();}}
 });
-document.addEventListener('input',event=>{const el=event.target;if(el.id==='model-search'){state.query=el.value;const pos=el.selectionStart;render();const search=$('#model-search');search.focus({preventScroll:true});search.setSelectionRange(pos,pos);}if(el.dataset.reflection){store.session.reflection[el.dataset.reflection]=el.value;save();}if(el.closest('#exercise-form'))updateLoadHint();});
+document.addEventListener('input',event=>{const el=event.target;if(el.id==='model-search'){state.query=el.value;const pos=el.selectionStart;render();const search=$('#model-search');search.focus({preventScroll:true});search.setSelectionRange(pos,pos);}if(el.id==='sheet-search'){state.sheetQuery=el.value;const pos=el.selectionStart;render();const search=$('#sheet-search');search.focus({preventScroll:true});search.setSelectionRange(pos,pos);}if(el.dataset.reflection){store.session.reflection[el.dataset.reflection]=el.value;save();}if(el.dataset.sheet){currentSheet()[el.dataset.sheet]=el.value;save();}if(el.dataset.blockField){const bl=currentSheet().blocks.find(x=>x.id===el.dataset.id);if(bl){bl[el.dataset.blockField]=el.value;save();}}if(el.closest('#exercise-form'))updateLoadHint();});
+$('#sheet-image-file').addEventListener('change',async event=>{
+ const file=event.target.files[0],target=state.uploadTarget;
+ event.target.value='';
+ if(!file||!target)return;
+ try{
+  const isLogo=target.kind==='logo';
+  const dataUrl=await compressImageFile(file,isLogo?240:860,isLogo);
+  if(isLogo){currentSheet().logo=dataUrl;toast('ლოგო ატვირთულია.');}
+  else{const bl=currentSheet().blocks.find(x=>x.id===target.id);if(bl){bl.image=dataUrl;bl.boardExerciseId='';toast('სქემის ფოტო ატვირთულია.');}}
+  save();render();
+ }catch(e){toast('ფოტო ვერ ჩაიტვირთა. აირჩიე PNG, JPG ან WebP სურათი.');}
+});
 document.addEventListener('submit',event=>{if(event.target.id!=='exercise-form')return;event.preventDefault();const form=event.target,data=new FormData(form),e=store.session.exercises.find(e=>e.id===form.dataset.id);if(!form.checkValidity()){form.reportValidity();return;}for(const key of ['title','stage','format','primary','secondary','opponent','opponentSecondary','simplify','progress','notes'])e[key]=String(data.get(key));for(const key of ['minutes','players','width','length','resistance','sets','work','rest'])e[key]=Number(data.get(key));e.game=data.has('game');D.questions.forEach(([key])=>{e.questions[key]=String(data.get('q-'+key));});save();closeModal();render();toast('სავარჯიშო შენახულია.');});
 $('#import-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>2*1024*1024)throw Error('size');const parsed=JSON.parse(await file.text());if(parsed.app!=='metodi'||parsed.version!==1||!validSession(parsed.session))throw Error('schema');const imported=clone(parsed.session);imported.id=uid();store.saved.unshift(imported);save();goto('library');render();toast('სესია დაემატა ბიბლიოთეკას. მიმდინარე სამუშაო შენარჩუნებულია.');}catch(e){toast('ფაილი ვერ შემოვიტანე. აირჩიე მეთოდიდან ექსპორტირებული JSON (მაქს. 2 MB).');}finally{event.target.value='';}});
 let drag=null;
